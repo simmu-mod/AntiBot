@@ -1,0 +1,2 @@
+# AntiBot
+Anti hyper link
