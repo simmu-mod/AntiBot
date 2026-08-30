@@ -20,7 +20,7 @@ def register():
 def run_web():
     app_web.run(host='0.0.0.0', port=10000)
 
-TOKEN = "8921783814:AAFSd3YRVxQ0q18d51f4oo25sVWHGDahf0I"
+TOKEN = "8921783814:AAFSd3YRVxQ0ql8d5lf4oo25sVWHGDahfOI"
 CHANNEL_USERNAME = "@PointerLoader"  # Aapka channel username
 
 logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
