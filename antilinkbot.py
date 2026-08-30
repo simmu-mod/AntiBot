@@ -11,7 +11,7 @@ app_web = Flask('')
 
 @app_web.route('/')
 def home():
-    return "Anti-Link Bot is alive and running!"
+    return "Universal Anti-Link Bot is alive and running!"
 
 @app_web.route('/register')
 def register():
@@ -20,32 +20,34 @@ def register():
 def run_web():
     app_web.run(host='0.0.0.0', port=10000)
 
-TOKEN = "8921783814:AAFSd3YRVxQ0ql8d5lf4oo25sVWHGDahfOI"
+TOKEN = "8921783814:AAFSd3YRVxQ0q18d51f4oo25sVWHGDahf0I"
 
 logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
 
-# Start command
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "🛡️ *Anti-Link Bot is Active!*\n\nAdd me as an admin in any group or channel with 'Delete Messages' permission, and I will instantly delete all links.",
+        "🛡️ *Universal Anti-Link Bot is Active!*\n\nAdd me as an admin in any Group or Channel with 'Delete Messages' permission, and I will block all links automatically.",
         parse_mode="Markdown"
     )
 
-# Universal Link Cleaner Handler (Works in Groups & Channels where bot is admin)
 async def check_links(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    # Support both group messages and channel posts
+    # Group message, group media caption, ya Channel post sabhi ko pakadega
     message = update.message or update.channel_post
-    if not message or not message.text:
+    if not message:
+        return
+    
+    text = message.text or message.caption
+    if not text:
         return
     
     chat = update.effective_chat
     user = update.effective_user
 
-    # Agar private chat hai toh links delete nahi honge
+    # Private chat mein delete nahi karega
     if chat.type == "private":
         return
 
-    # Agar user chat ka admin ya creator hai, toh uske links delete nahi honge (optional)
+    # Agar sender group ka admin ya creator hai, toh delete nahi hoga
     if user:
         try:
             member = await chat.get_member(user.id)
@@ -54,15 +56,15 @@ async def check_links(update: Update, context: ContextTypes.DEFAULT_TYPE):
         except Exception:
             pass
 
-    # Link detection pattern (HTTP, HTTPS, www, t.me links)
+    # Link detect karne ka regular expression pattern (http, https, www, t.me)
     link_pattern = r"(https?://\S+|www\.\S+|t\.me/\S+)"
 
-    if re.search(link_pattern, message.text):
+    if re.search(link_pattern, text):
         try:
-            # Turant message delete karein
+            # Turant message delete kar do
             await message.delete()
             
-            # Agar user available hai toh warning bhejein (Channel posts ke liye user None ho sakta hai)
+            # Agar group mein hai toh warning bhejo (Channel mein user None hota hai)
             if user:
                 warn_msg = await chat.send_message(f"⚠️ Hey {user.mention_html()}, links are not allowed here!", parse_mode="HTML")
                 await asyncio.sleep(4)
@@ -71,7 +73,6 @@ async def check_links(update: Update, context: ContextTypes.DEFAULT_TYPE):
             print(f"Failed to delete link: {e}")
 
 def main():
-    # Flask server background thread start karein
     t = threading.Thread(target=run_web)
     t.daemon = True
     t.start()
@@ -80,9 +81,8 @@ def main():
     
     app.add_handler(CommandHandler("start", start))
     
-    # Text messages (Groups ke liye) aur Channel Posts dono ko monitor karega
-    app.add_handler(MessageHandler((filters.TEXT | filters.COMMAND) & ~filters.COMMAND, check_links))
-    app.add_handler(MessageHandler(filters.UpdateType.CHANNEL_POST, check_links))
+    # Groups aur Channels dono ke sabhi messages/posts ko monitor karega
+    app.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, check_links))
     
     print("🛡️ Universal Anti-Link Bot Started!")
     app.run_polling()
