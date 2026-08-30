@@ -20,7 +20,7 @@ def register():
 def run_web():
     app_web.run(host='0.0.0.0', port=10000)
 
-TOKEN = "8921783814:AAHx6Z4gWzp0yXtmfSZLOPYNrtkb9BDCUQA"
+TOKEN = "8921783814:AAFSd3YRVxQ0ql8d5lf4oo25sVWHGDahfOI"
 
 logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
 
